@@ -1,0 +1,6 @@
+*.dat
+*.bak
+*.json
+!package.json
+.DS_Store
+Thumbs.db
