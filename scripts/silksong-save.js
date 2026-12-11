@@ -4,7 +4,7 @@
  *
  * 支持功能：
  *   1. inspect <save.dat>           查漏面具碎片 (20)、灵丝轴碎片 (18)、丝之心 (3) 及第三幕 Cog10 状态诊断
- *   2. fix-cog10 <save.dat>         无损修复第三幕机枢核心 Cog_10_Destroyed 黑丝封门不刷怪死锁 Bug
+ *   2. fix-cog10 <save.dat>         无损修复第三幕机枢核心 Cog_10_Destroyed 闸门锁死不刷怪 Bug
  *   3. decrypt <save.dat> [out.json] 只读解密导出明文 JSON
  *
  * 安全保证：
@@ -195,7 +195,7 @@ function cmdInspect(filePath) {
     heartRes.missing.forEach((h) => console.log(`  - 缺失: ${h.name}`));
   }
 
-  // 第三幕 Cog_10_Destroyed 黑丝封门 Bug 专项诊断
+  // 第三幕 Cog_10_Destroyed 闸门锁死 Bug 专项诊断
   const cog10Hatch = bools.find((b) => b.SceneName === "Cog_10_Destroyed" && b.ID === "Pipe_Vent_Hatch Broken");
   console.log("\n=== 第三幕机枢核心 Cog_10_Destroyed 状态诊断 ===");
   console.log(`  blackThreadWorld (第三幕): ${!!pd.blackThreadWorld}`);
@@ -203,7 +203,7 @@ function cmdInspect(filePath) {
   console.log(`  completedCog10_abyssBattle: ${pd.completedCog10_abyssBattle}`);
   console.log(`  Pipe_Vent_Hatch Broken:     ${cog10Hatch ? cog10Hatch.Value : "未加载该房间"}`);
   if (pd.blackThreadWorld && pd.hasSuperJump && pd.completedCog10_abyssBattle === false && cog10Hatch) {
-    console.log("  [提示] 检测到你已进入过 Cog_10_Destroyed 且 completedCog10_abyssBattle 为 false；若遇到头顶黑丝封门且不刷怪，可运行 fix-cog10 修复。");
+    console.log("  [提示] 检测到你已进入过 Cog_10_Destroyed 且 completedCog10_abyssBattle 为 false；若遇到头顶闸门锁死且不刷怪，可运行 fix-cog10 修复。");
   }
 }
 
@@ -255,7 +255,7 @@ function cmdDecrypt(filePath, outPath) {
 function printHelp() {
   console.log(`用法:
   node scripts/silksong-save.js inspect <user1.dat>            查漏面具碎片、灵丝轴、丝之心并诊断 Cog10 状态
-  node scripts/silksong-save.js fix-cog10 <user1.dat>          修复第三幕机枢核心黑丝封门不刷怪死锁 Bug（自动备份）
+  node scripts/silksong-save.js fix-cog10 <user1.dat>          修复第三幕机枢核心闸门锁死不刷怪 Bug（自动备份）
   node scripts/silksong-save.js decrypt <user1.dat> [out.json] 只读解密导出明文 JSON`);
 }
 
