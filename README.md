@@ -5,8 +5,11 @@
 ## 1. 第三幕机枢核心「锁门不刷怪」死锁 Bug
 
 - **现象**：第三幕习得灵丝升腾后，从机枢舞者右侧走廊飞入 `Cog_10_Destroyed` 准备上摇篮圣所拿**苍白之爪**，但头顶实体金属闸门（表面缠绕虚空丝线）锁死打不开，且房间内不刷怪（[Steam 同款案例](https://steamcommunity.com/app/1030300/discussions/0/596287971492286227/) · [B站 BV1aoN462E47 评论区](https://www.bilibili.com/video/BV1aoN462E47/)）。
-- **原因**：该闸门绑定了深渊波次战开关 `playerData.completedCog10_abyssBattle`；状态错位导致“闸门锁定但不刷怪”，开关永远卡在 `false`。
-- **验证**：仅修改 `Pipe_Vent_Hatch Broken` / `Tube_Hub / Breakable Wall` 无效；将 `completedCog10_abyssBattle` 改为 `true` 后闸门立即解除封锁。
+- **原因**：
+  1. `Cog_10_Destroyed` 原本设计为一场“封门清怪”的深渊波次战（Arena Battle），头顶金属闸门的解锁直接绑定在全局开关 `playerData.completedCog10_abyssBattle` 上，与常规可破坏地板/井盖逻辑相互独立。
+  2. 正常流程下，进房触发战斗并清完所有波次的黑化杂兵后，系统将 `completedCog10_abyssBattle` 置为 `true`，金属闸门解锁并撤去虚空丝线。
+  3. 触发该 Bug 时（常见于第三幕状态切换异常或重加载错位），房间只加载了 `completedCog10_abyssBattle == false` 对应的**闸门封锁与虚空丝线**，却没有启动**波次刷怪触发器**——房间内无怪可打、闸门又无法物理破坏，导致开关永久停在 `false` 形成死锁。
+- **验证**：单变量实测仅修改地形标志 `Pipe_Vent_Hatch Broken` 与 `Tube_Hub / Breakable Wall` 为 `true` 时，闸门完全无变化；仅将 `playerData.completedCog10_abyssBattle` 改为 `true` 后重进房间，系统即判定战斗已清空并立即开启闸门。
 
 | 卡点画面 | 地图位置 |
 | :---: | :---: |
